@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Sign in — brc-guest</title>
+<title>Welcome Home — Burning Man WiFi</title>
 <style>
 :root{
   --dust:#efe0c2;--dust-dim:#bda98a;
@@ -98,12 +98,16 @@ h1 em{font-style:normal;color:var(--ember)}
 #email::placeholder{color:rgba(239,224,194,.42)}
 /* cut loose: absolute within the stage. No width, transform or keyframes
    here — JS owns those inline. */
-#email.loose{position:absolute;z-index:6;height:var(--row);
+#email.loose{position:absolute;left:0;top:0;z-index:6;height:var(--row);
   border-color:var(--neon);
   box-shadow:0 0 calc(var(--u)*5) rgba(255,47,142,.5),0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.6);
-  /* dart to the new spot rather than teleport. JS suppresses this on the
-     first placement so it doesn't slide in from the corner. */
-  transition:left .16s cubic-bezier(.2,.75,.2,1),top .16s cubic-bezier(.2,.75,.2,1),transform .16s ease}
+  /* Dart via transform, not left/top: a composited move on the field's own
+     layer, so the frosted card and the feTurbulence grain never repaint
+     mid-dart — the difference between clunky and smooth on phones. JS owns
+     the translate; it suppresses this transition on the first placement so
+     the field doesn't slide in from the corner. */
+  will-change:transform;
+  transition:transform .16s cubic-bezier(.2,.75,.2,1)}
 .btn{margin-top:calc(var(--u)*2.6);width:100%;height:var(--row);
   border:1px solid rgba(255,182,72,.4);border-radius:calc(var(--u)*1.6);
   background:rgba(255,182,72,.09);color:var(--ember);
@@ -165,7 +169,7 @@ h1 em{font-style:normal;color:var(--ember)}
   <svg class="grain" aria-hidden="true"><filter id="n"><feTurbulence type="turbulence" baseFrequency=".38 .62" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 .8 0 1 .1 1 0 .85"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
   <div class="frame">
     <div class="card" id="card">
-      <div class="badge">Black Rock City &middot; Node 4:20 &amp; J</div>
+      <div class="badge">4:20 &amp; J</div>
       <h1>Welcome <em>home</em>.</h1>
       <p class="sub">Enjoy everyone&rsquo;s favorite gift: free wifi.<br>Enter your email to connect.</p>
 
@@ -225,6 +229,10 @@ h1 em{font-style:normal;color:var(--ember)}
   var lastJump = 0;
   var armed = false;              // has the pointer been seen clear of the field?
   var bornAt = Date.now();
+  // Field position is now driven by transform:translate, so we track the
+  // current stage-space coords (and tilt) here instead of reading them back
+  // off style.left/top.
+  var posX = 0, posY = 0, curDeg = 0;
 
   function shuffle(a){
     for (var i = a.length - 1; i > 0; i--){
@@ -270,6 +278,7 @@ h1 em{font-style:normal;color:var(--ember)}
     bubble.className = 'bubble';
     loose = false;
     armed = false;
+    posX = 0; posY = 0; curDeg = 0;
     bornAt = Date.now();
   }
 
@@ -302,8 +311,10 @@ h1 em{font-style:normal;color:var(--ember)}
     stage.appendChild(input);
     input.classList.add('loose');
     input.style.width = w + 'px';
-    input.style.left  = (r.left - b.x) + 'px';
-    input.style.top   = (r.top  - b.y) + 'px';
+    posX = r.left - b.x;
+    posY = r.top  - b.y;
+    curDeg = 0;
+    input.style.transform = 'translate(' + posX + 'px,' + posY + 'px)';
     void input.offsetWidth;
     input.style.transition = '';       // hand the dart back to the stylesheet
     loose = true;
@@ -403,8 +414,8 @@ h1 em{font-style:normal;color:var(--ember)}
     var cand = spots(w, h, b.w, b.h, px, py);
 
     // Farthest half of the candidates, then pick one at random.
-    var cx = parseFloat(input.style.left) || 0;
-    var cy = parseFloat(input.style.top)  || 0;
+    var cx = posX;
+    var cy = posY;
     cand.sort(function(p, q){
       var dp = (p[0]-cx)*(p[0]-cx) + (p[1]-cy)*(p[1]-cy);
       var dq = (q[0]-cx)*(q[0]-cx) + (q[1]-cy)*(q[1]-cy);
@@ -416,9 +427,9 @@ h1 em{font-style:normal;color:var(--ember)}
     // small for the inset, the lower bound wins and it just hugs the edge.
     var nx = Math.min(Math.max(px, pick[0]), Math.max(px, b.w - w - px));
     var ny = Math.min(Math.max(py, pick[1]), Math.max(py, b.h - h - py));
-    input.style.left = nx + 'px';
-    input.style.top  = ny + 'px';
-    input.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
+    posX = nx; posY = ny; curDeg = deg;
+    input.style.transform =
+      'translate(' + nx + 'px,' + ny + 'px) rotate(' + deg.toFixed(1) + 'deg)';
 
     dodges++;
     if (dodges >= MAX) { finish(); return; }
@@ -435,7 +446,7 @@ h1 em{font-style:normal;color:var(--ember)}
     if (input.parentNode) input.parentNode.removeChild(input);
     card.innerHTML =
       '<div class="fade">' +
-        '<div class="badge">Black Rock City &middot; 4:20 &amp; J</div>' +
+        '<div class="badge">4:20 &amp; J</div>' +
         '<h1>You are at <em>Burning Man</em>.</h1>' +
         '<p class="sub">Put your phone down.</p>' +
         '<div class="offline"><span class="dot"></span>Device offline &mdash; go connect the old fashioned way</div>' +
@@ -489,9 +500,15 @@ h1 em{font-style:normal;color:var(--ember)}
   window.addEventListener('resize', function(){
     sizeUnits();
     if (!loose || done) return;
-    var r = input.getBoundingClientRect(), b = box();
-    input.style.left = Math.max(4, Math.min(b.w - r.width  - 4, r.left - b.x)) + 'px';
-    input.style.top  = Math.max(4, Math.min(b.h - r.height - 4, r.top  - b.y)) + 'px';
+    var b = box();
+    posX = Math.max(4, Math.min(b.w - input.offsetWidth  - 4, posX));
+    posY = Math.max(4, Math.min(b.h - input.offsetHeight - 4, posY));
+    // Reposition without darting — a resize/rotate shouldn't animate.
+    input.style.transition = 'none';
+    input.style.transform =
+      'translate(' + posX + 'px,' + posY + 'px) rotate(' + curDeg.toFixed(1) + 'deg)';
+    void input.offsetWidth;
+    input.style.transition = '';
     bubble.className = 'bubble';
   });
 
