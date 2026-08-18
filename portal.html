@@ -3,353 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Welcome Home — Burning Man WiFi</title>
+<title>Sign in — brc-guest</title>
 <style>
-  :root{
-    --dust:#efe0c2; --dust-dim:#bda98a;
-    --fire:#ff6a1a; --ember:#ffb648; --neon:#ff2f8e; --el:#25e0d6;
-    --ink:#12021c;
-    /* Heavy condensed display face, all locally installed — nothing to
-       fetch, since the ESP32 is the only thing on this network. Impact and
-       Arial Black cover desktop/Android, Avenir Next Condensed covers iOS. */
-    --display:Impact,Haettenschweiler,"Arial Narrow Bold","Avenir Next Condensed",
-              "Helvetica Neue Condensed","Arial Black",sans-serif;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0;overflow:hidden}
-  body{
-    background:#000;                       /* letterbox around the stage */
-    display:flex;align-items:center;justify-content:center;
-    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  }
+:root{
+  --dust:#efe0c2;--dust-dim:#bda98a;
+  --fire:#ff6a1a;--ember:#ffb648;--neon:#ff2f8e;--el:#25e0d6;
+  --ink:#12021c;--panel:#170529;
+  /* locally installed only — nothing on this network to fetch from */
+  --display:Impact,Haettenschweiler,"Arial Narrow","Avenir Next Condensed","Helvetica Neue Condensed",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#07070b;display:flex;align-items:center;justify-content:center;
+  font:16px/1.5 var(--sans);color:var(--dust)}
 
-  /* --- the stage: everything happens in here, capped at 1000x1000 --------
-     --u  = 1% of the stage's short side  (type, spacing, stroke weights)
-     --uh = 1% of the stage's height      (the Man)
-     Both are set from JS so children scale to the box, not the viewport. */
-  .stage{
-    --u:4px; --uh:8px;
-    position:relative;overflow:hidden;
-    width:min(100vw,1000px);height:min(100vh,1000px);
-    display:flex;align-items:center;justify-content:center;
-    padding:calc(var(--u)*5);
-    text-align:center;color:var(--dust);
-    border:2px solid rgba(255,182,72,.55);
-    border-radius:calc(var(--u)*2);
-    background:
-      radial-gradient(140% 80% at 50% 108%, rgba(255,106,26,.42) 0%, rgba(255,47,142,.14) 32%, rgba(10,7,16,0) 62%),
-      radial-gradient(100% 70% at 50% -20%, #2b1a3d 0%, #150e21 45%, #0a0710 100%);
-    box-shadow:0 0 calc(var(--u)*9) rgba(255,106,26,.35),
-               inset 0 0 calc(var(--u)*14) rgba(255,47,142,.10);
-    animation:rim 5.8s ease-in-out infinite;
-  }
-  /* The frame breathes, but only just — the flames carry the movement. */
-  @keyframes rim{
-    0%,100%{border-color:rgba(255,182,72,.50);
-            box-shadow:0 0 calc(var(--u)*8) rgba(255,106,26,.28),
-                       inset 0 0 calc(var(--u)*13) rgba(255,47,142,.09)}
-    45%{border-color:rgba(255,182,72,.62);
-        box-shadow:0 0 calc(var(--u)*10) rgba(255,106,26,.36),
-                   inset 0 0 calc(var(--u)*15) rgba(255,47,142,.12)}
-  }
+/* --- stage: everything is measured against this, capped 1000x1000 -------
+   --u = 1% short side, --uh = 1% height, both written by JS. Six size
+   tokens instead of a clamp() per rule. */
+.stage{--u:4px;--uh:8px;
+  --h1:clamp(30px,calc(var(--u)*9.6),64px);
+  --sub:clamp(13px,calc(var(--u)*3.2),18px);
+  --form:clamp(15px,calc(var(--u)*3.4),19px);
+  --mn:clamp(9px,calc(var(--u)*2.2),12px);
+  --row:clamp(46px,calc(var(--u)*11.5),60px);
+  --r:calc(var(--u)*2.6);
+  position:relative;overflow:hidden;
+  width:min(100vw,1000px);height:min(100vh,1000px);
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(var(--u)*4);
+  /* charcoal, with a warm pool centred behind the card so the Man glows up
+     through the frosted glass. */
+  background:
+    radial-gradient(62% 48% at 50% 60%,rgba(255,106,26,.12),transparent 70%),
+    radial-gradient(120% 100% at 30% 0%,#120a18,#070509 70%,#050408)}
+.grain{position:absolute;inset:0;width:100%;height:100%;z-index:1;
+  pointer-events:none;opacity:.7;mix-blend-mode:overlay}
+/* one vector motif, centred *behind* the card so it dissolves into a vague
+   figure through the frosted glass. Duotone fill (#mg): neon pink at the feet
+   up to cyan EL-wire at the head — the beam's two inks, no warm cast, so the
+   legs that poke out below read cool instead of orange. Lifted opacity
+   because the frost dims whatever is behind it. */
+.man{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);
+  height:calc(var(--uh)*64);width:auto;fill:url(#mg);opacity:.6;
+  filter:drop-shadow(0 0 calc(var(--u)*2) rgba(255,47,142,.45))
+         drop-shadow(0 0 calc(var(--u)*7) rgba(37,224,214,.32));
+  z-index:0;pointer-events:none}
 
-  /* --- fire licking the inside of the frame -----------------------------
-     Individual tongues rather than a glow band. Each one scales toward its
-     own edge on its own period, so the perimeter never pulses in lockstep.
-     Only transform/opacity animate, which keeps it off the paint path. */
-  .fire{
-    position:absolute;inset:0;z-index:1;pointer-events:none;
-    width:100%;height:100%;opacity:.8;
-  }
-  .fire path{
-    transform-box:fill-box;transform-origin:50% 100%;
-    will-change:transform,opacity;
-    animation:lickV 3s ease-in-out infinite;
-  }
-  .fire .back path{animation-name:lickBack}
-  @keyframes lickV{
-    0%,100%{transform:scaleY(.42);opacity:.40}
-    50%    {transform:scaleY(1.14);opacity:.92}
-  }
-  /* Back row moves less and never fully drops out — it's the body of the
-     fire, the front row is what flickers. */
-  @keyframes lickBack{
-    0%,100%{transform:scaleY(.62);opacity:.55}
-    50%    {transform:scaleY(1.05);opacity:.85}
-  }
-  /* Two co-prime cycles over the tongues (4 and 7) give 28 distinct
-     duration/delay pairings — irregular enough to read as random. */
-  .fire path:nth-child(4n+1){animation-duration:2.3s}
-  .fire path:nth-child(4n+2){animation-duration:3.4s}
-  .fire path:nth-child(4n+3){animation-duration:2.9s}
-  .fire path:nth-child(4n+4){animation-duration:3.9s}
-  .fire path:nth-child(7n+1){animation-delay:-.2s}
-  .fire path:nth-child(7n+2){animation-delay:-1.7s}
-  .fire path:nth-child(7n+3){animation-delay:-.9s}
-  .fire path:nth-child(7n+4){animation-delay:-2.6s}
-  .fire path:nth-child(7n+5){animation-delay:-1.3s}
-  .fire path:nth-child(7n+6){animation-delay:-3.1s}
-  .fire path:nth-child(7n+7){animation-delay:-.5s}
+/* --- the card: frosted glass, the Man showing through as a vague shape -- */
+.frame{position:relative;z-index:2;width:100%;max-width:min(430px,calc(var(--u)*88));
+  border-radius:var(--r)}
+.card{position:relative;border-radius:var(--r);overflow:hidden;
+  padding:calc(var(--u)*5) calc(var(--u)*4.6) calc(var(--u)*4);
+  /* milky panel + blur = frosted glass: the Man behind reads as a soft
+     silhouette without ever fighting the text on top. */
+  background:linear-gradient(180deg,rgba(239,224,194,.08),rgba(239,224,194,.02) 46%),rgba(19,4,32,.46);
+  -webkit-backdrop-filter:blur(calc(var(--u)*2.6)) saturate(1.2);
+  backdrop-filter:blur(calc(var(--u)*2.6)) saturate(1.2);
+  border:1px solid rgba(239,224,194,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 calc(var(--u)*2) calc(var(--u)*8) rgba(0,0,0,.4)}
+/* travelling beam as a crisp ring ON TOP of the glass, so it stays sharp and
+   never bleeds through the frost. A rotating conic square supplies the moving
+   light; the ring mask reveals only the 1.5px border slice of it. */
+.ring{position:absolute;inset:0;border-radius:var(--r);overflow:hidden;
+  pointer-events:none;padding:1.5px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+.beam{position:absolute;left:50%;top:50%;width:210%;height:0;padding-bottom:210%;
+  transform:translate(-50%,-50%);
+  background:conic-gradient(from 0deg,transparent 0 58%,rgba(37,224,214,.85) 76%,var(--neon) 88%,transparent 95%);
+  will-change:transform;animation:spin 5.5s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(1turn)}}
 
-  /* --- the Man, glowing on the horizon ---------------------------------- */
-  .man{
-    position:absolute;left:50%;bottom:4%;transform:translateX(-50%);
-    height:calc(var(--uh)*64);width:auto;
-    pointer-events:none;z-index:0;opacity:.26;
-    filter:drop-shadow(0 0 calc(var(--u)*2.2) rgba(255,150,50,.9))
-           drop-shadow(0 0 calc(var(--u)*8) rgba(255,60,20,.55));
-    animation:flash 6.5s linear infinite;
-  }
-  /* Chromatic split: magenta and cyan ghosts either side of the ember core. */
-  .man .core{fill:var(--ember)}
-  .man .ghost{opacity:.6;mix-blend-mode:screen}
-  .man .gn{fill:var(--neon);animation:splitN 4.4s ease-in-out infinite}
-  .man .ge{fill:var(--el);animation:splitE 4.4s ease-in-out infinite}
-  @keyframes splitN{0%,100%{transform:translateX(-8px)}50%{transform:translateX(-17px)}}
-  @keyframes splitE{0%,100%{transform:translateX(8px)}50%{transform:translateX(17px)}}
-  /* Hard strobe spikes rather than a gentle pulse — EL-wire surge. */
-  @keyframes flash{
-    0%,24%{opacity:.26}
-    25%{opacity:.78} 27%{opacity:.24}
-    29%{opacity:.92} 31%{opacity:.26}
-    58%{opacity:.26}
-    59%{opacity:.66} 61%{opacity:.26}
-    86%{opacity:.26}
-    87%{opacity:.85} 89%{opacity:.26}
-    100%{opacity:.26}
-  }
-  .horizon{
-    position:absolute;left:0;right:0;bottom:0;height:26%;pointer-events:none;z-index:0;
-    background:linear-gradient(to top,rgba(255,106,26,.30),rgba(255,47,142,.06) 55%,transparent);
-  }
-  .dust{
-    position:absolute;inset:-50%;pointer-events:none;z-index:0;opacity:.13;
-    background-image:radial-gradient(#fff 1px,transparent 1px);
-    background-size:calc(var(--u)*4.6) calc(var(--u)*4.6);
-    animation:drift 26s linear infinite;
-  }
-  @keyframes drift{to{transform:translate3d(calc(var(--u)*4.6),calc(var(--u)*-4.6),0)}}
+.badge{display:flex;align-items:center;gap:calc(var(--u)*1.8);
+  margin-bottom:calc(var(--u)*3);font-family:var(--mono);font-size:var(--mn);
+  letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim)}
+.badge::before{content:"";width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);
+  min-width:5px;min-height:5px;border-radius:50%;background:var(--el)}
+h1{margin:0 0 calc(var(--u)*1.8);font-family:var(--display);font-weight:400;
+  font-size:var(--h1);line-height:.92;letter-spacing:.01em;text-transform:uppercase;
+  color:#fff8ec}
+h1 em{font-style:normal;color:var(--ember)}
+.sub{margin:0 0 calc(var(--u)*4);font-size:var(--sub);color:var(--dust-dim)}
 
-  /* --- card ------------------------------------------------------------- */
-  .card{position:relative;z-index:2;width:100%;max-width:min(430px,calc(var(--u)*88))}
-  .badge{
-    display:inline-block;font-family:var(--display);padding:calc(var(--u)*1.5) calc(var(--u)*3.4);border-radius:999px;
-    border:1px solid rgba(37,224,214,.45);color:var(--el);
-    font-size:clamp(9px,calc(var(--u)*2.2),13px);
-    letter-spacing:.26em;text-transform:uppercase;font-weight:600;
-    background:rgba(37,224,214,.06);
-    box-shadow:0 0 calc(var(--u)*4) rgba(37,224,214,.18),
-               inset 0 0 calc(var(--u)*3) rgba(37,224,214,.06);
-    margin-bottom:calc(var(--u)*5.5);
-  }
-  h1{
-    margin:0 0 calc(var(--u)*2.4);
-    font-family:var(--display);font-weight:900;
-    font-size:clamp(30px,calc(var(--u)*10),66px);line-height:.92;
-    letter-spacing:.012em;text-transform:uppercase;color:#fff;
-    transform:skewX(-5deg);
-    /* Chromatic split on the type, same trick as the Man. */
-    text-shadow:calc(var(--u)*0.34) 0 0 rgba(255,47,142,.92),
-                calc(var(--u)*-0.34) 0 0 rgba(37,224,214,.85),
-                0 0 calc(var(--u)*2.6) rgba(255,182,72,.55),
-                0 0 calc(var(--u)*9) rgba(255,106,26,.45);
-  }
-  h1 em{font-style:normal;color:var(--ember)}
-  .sub{
-    margin:0 0 calc(var(--u)*7);color:var(--dust-dim);
-    font-size:clamp(13px,calc(var(--u)*3.3),19px);
-  }
+/* --- form furniture: real and legible. The field is the one lit thing. */
+.slot{position:relative;height:var(--row)}
+#email{position:absolute;left:0;top:0;width:100%;height:100%;
+  padding:0 calc(var(--u)*3.4);border-radius:calc(var(--u)*1.6);
+  background:rgba(255,47,142,.07);border:1px solid rgba(255,47,142,.5);
+  color:#fff;font-family:var(--sans);font-size:var(--form);
+  box-shadow:0 0 calc(var(--u)*3.4) rgba(255,47,142,.3),inset 0 0 calc(var(--u)*3) rgba(255,47,142,.1);
+  caret-color:transparent;cursor:pointer;will-change:left,top}
+#email::placeholder{color:rgba(239,224,194,.42)}
+/* cut loose: absolute within the stage. No width, transform or keyframes
+   here — JS owns those inline. */
+#email.loose{position:absolute;z-index:6;height:var(--row);
+  border-color:var(--neon);
+  box-shadow:0 0 calc(var(--u)*5) rgba(255,47,142,.5),0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.6);
+  /* dart to the new spot rather than teleport. JS suppresses this on the
+     first placement so it doesn't slide in from the corner. */
+  transition:left .16s cubic-bezier(.2,.75,.2,1),top .16s cubic-bezier(.2,.75,.2,1),transform .16s ease}
+.btn{margin-top:calc(var(--u)*2.6);width:100%;height:var(--row);
+  border:1px solid rgba(255,182,72,.4);border-radius:calc(var(--u)*1.6);
+  background:rgba(255,182,72,.09);color:var(--ember);
+  font-family:var(--mono);font-size:var(--mn);letter-spacing:.22em;
+  text-transform:uppercase;opacity:.55;cursor:not-allowed}
+.fine{margin:calc(var(--u)*3.4) 0 0;font-family:var(--mono);font-size:var(--mn);
+  line-height:1.7;color:rgba(189,169,138,.55)}
 
-  /* The field's resting place. Absolute inside a fixed-size slot so it
-     always renders in exactly the same spot, no matter the viewport. */
-  .slot{position:relative;height:clamp(50px,calc(var(--u)*12.5),66px)}
-  #email{
-    position:absolute;left:0;top:0;width:100%;height:100%;
-    padding:0 calc(var(--u)*4);
-    background:rgba(255,255,255,.05);
-    border:1px solid rgba(239,224,194,.30);border-radius:calc(var(--u)*3.2);
-    color:#fff;font-family:inherit;
-    font-size:clamp(15px,calc(var(--u)*3.4),20px);
-    caret-color:transparent;cursor:pointer;
-    transition:border-color .2s ease,box-shadow .2s ease,transform .12s ease;
-    will-change:left,top;
-    animation:emailpulse 1.8s ease-in-out infinite;
-  }
-  /* Gentle glow pulse so the field draws the eye before you try to tap it.
-     Animates box-shadow/border only — the runaway logic owns `transform`. */
-  @keyframes emailpulse{
-    0%,100%{box-shadow:0 0 0 0 rgba(255,47,142,0);border-color:rgba(239,224,194,.30)}
-    50%{box-shadow:0 0 calc(var(--u)*4.5) rgba(255,47,142,.55);border-color:var(--neon)}
-  }
-  #email::placeholder{color:rgba(239,224,194,.45)}
-  /* Cut loose: absolute *within the stage*, so it can never leave the box. */
-  #email.loose{
-    position:absolute;z-index:6;animation:none;
-    height:clamp(50px,calc(var(--u)*12.5),66px);
-    border-color:var(--neon);
-    box-shadow:0 0 calc(var(--u)*4.5) rgba(255,47,142,.55),0 calc(var(--u)*3) calc(var(--u)*7) rgba(0,0,0,.6);
-  }
-  .btn{
-    margin-top:calc(var(--u)*3.6);width:100%;
-    height:clamp(48px,calc(var(--u)*12),64px);
-    border:0;border-radius:calc(var(--u)*3.2);
-    background:linear-gradient(180deg,var(--ember),var(--fire));
-    color:#2b1200;font-family:var(--display);font-weight:700;
-    font-size:clamp(14px,calc(var(--u)*3.4),20px);
-    letter-spacing:.06em;text-transform:uppercase;
-    opacity:.42;cursor:not-allowed;
-    box-shadow:0 0 calc(var(--u)*5) rgba(255,106,26,.32);
-  }
-  .fine{
-    margin-top:calc(var(--u)*6);
-    font-size:clamp(10px,calc(var(--u)*2.3),14px);line-height:1.7;
-    color:rgba(189,169,138,.62);letter-spacing:.02em;
-  }
+/* --- taunt: bright card against the dark, one hard neon offset -------- */
+.bubble{position:absolute;z-index:9;pointer-events:none;opacity:0;
+  max-width:calc(var(--u)*54);padding:calc(var(--u)*2.4) calc(var(--u)*3);
+  background:#f6ecd8;color:var(--ink);
+  border:calc(var(--u)*.5) solid var(--ink);border-radius:calc(var(--u)*1.4);
+  font-family:var(--display);font-style:italic;text-transform:uppercase;
+  font-size:clamp(15px,calc(var(--u)*4.1),34px);line-height:1.05;letter-spacing:.01em;
+  text-wrap:balance;box-shadow:calc(var(--u)*.9) calc(var(--u)*1) 0 var(--neon)}
+.bubble.show{animation:pop .3s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes pop{
+  0%{opacity:0;transform:scale(.6) rotate(-9deg)}
+  60%{opacity:1;transform:scale(1.06) rotate(2deg)}
+  100%{opacity:1;transform:scale(1) rotate(-2deg)}}
+.bubble .tail{display:none;position:absolute;left:var(--tx,50%);
+  width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);margin-left:calc(var(--u)*-1.4);
+  background:#f6ecd8;border:calc(var(--u)*.5) solid var(--ink);transform:rotate(45deg)}
+.bubble.tail-up .tail{display:block;top:calc(var(--u)*-1.6);border-right:0;border-bottom:0}
+.bubble.tail-down .tail{display:block;bottom:calc(var(--u)*-1.6);border-left:0;border-top:0}
 
-  /* --- comic speech bubble ---------------------------------------------- */
-  .bubble{
-    position:absolute;z-index:9;pointer-events:none;opacity:0;
-    max-width:calc(var(--u)*60);
-    padding:calc(var(--u)*3) calc(var(--u)*3.8);
-    background:#fdf2ff;color:var(--ink);
-    border:calc(var(--u)*0.55) solid var(--ink);
-    border-radius:calc(var(--u)*3);
-    font-family:var(--display);font-weight:900;font-style:italic;text-transform:uppercase;
-    font-size:clamp(16px,calc(var(--u)*4.3),38px);
-    line-height:1.08;letter-spacing:-.015em;
-    text-wrap:balance;
-    box-shadow:calc(var(--u)*0.9) calc(var(--u)*1.1) 0 var(--neon),
-               calc(var(--u)*1.8) calc(var(--u)*2.2) 0 var(--el),
-               0 0 calc(var(--u)*7) rgba(255,47,142,.55);
-  }
-  .bubble.show{animation:pop .34s cubic-bezier(.2,1.5,.4,1) forwards}
-  @keyframes pop{
-    0%{opacity:0;transform:scale(.5) rotate(-10deg)}
-    60%{opacity:1;transform:scale(1.09) rotate(2.5deg)}
-    100%{opacity:1;transform:scale(1) rotate(-2deg)}
-  }
-  /* Rotated square tail — its own background masks the bubble's border. */
-  .bubble .tail{
-    display:none;position:absolute;left:var(--tx,50%);
-    width:calc(var(--u)*3);height:calc(var(--u)*3);
-    margin-left:calc(var(--u)*-1.5);
-    background:#fdf2ff;
-    border:calc(var(--u)*0.55) solid var(--ink);
-    transform:rotate(45deg);
-  }
-  .bubble.tail-up .tail{display:block;top:calc(var(--u)*-1.6);border-right:0;border-bottom:0}
-  .bubble.tail-down .tail{display:block;bottom:calc(var(--u)*-1.6);border-left:0;border-top:0}
-
-  /* --- endgame ---------------------------------------------------------- */
-  .offline{
-    display:inline-flex;align-items:center;gap:calc(var(--u)*2.4);
-    margin-top:calc(var(--u)*5);
-    padding:calc(var(--u)*3) calc(var(--u)*5);border-radius:999px;
-    border:1px solid rgba(255,182,72,.5);background:rgba(255,106,26,.09);
-    color:var(--ember);font-family:var(--display);font-weight:700;
-    font-size:clamp(12px,calc(var(--u)*3.1),19px);letter-spacing:.04em;
-    box-shadow:0 0 calc(var(--u)*6) rgba(255,106,26,.22);
-  }
-  .offline .dot{
-    width:calc(var(--u)*2);height:calc(var(--u)*2);min-width:7px;min-height:7px;
-    border-radius:50%;border:1.5px solid var(--ember);background:transparent;
-    animation:breathe 2.6s ease-in-out infinite;
-  }
-  @keyframes breathe{50%{opacity:.25}}
-  .fade{animation:fade .5s ease both}
-  @keyframes fade{from{opacity:0;transform:translateY(12px)}}
+/* --- payoff: the light it was holding back. Centred, bloomed, loud. --- */
+.fade{position:relative;text-align:center;padding:calc(var(--u)*2) 0;
+  animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+.fade::before{content:"";position:absolute;left:50%;top:38%;width:150%;height:0;
+  padding-bottom:150%;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,106,26,.4),rgba(255,47,142,.16) 46%,transparent 72%)}
+.fade .badge{display:inline-flex;color:var(--el)}
+.fade h1{position:relative;font-size:calc(var(--h1)*1.12);
+  text-shadow:0 0 calc(var(--u)*2) rgba(255,182,72,.85),0 0 calc(var(--u)*7) rgba(255,106,26,.6)}
+.fade h1 em{color:var(--neon);text-shadow:0 0 calc(var(--u)*2.4) rgba(255,47,142,.9)}
+.fade .sub{position:relative;margin-bottom:0;color:var(--dust);
+  font-size:calc(var(--sub)*1.15)}
+.fade .fine{position:relative;color:rgba(239,224,194,.6)}
+.offline{position:relative;display:inline-flex;align-items:center;
+  gap:calc(var(--u)*1.8);margin-top:calc(var(--u)*3.4);
+  padding:calc(var(--u)*1.6) calc(var(--u)*2.6);border-radius:calc(var(--u)*1.4);
+  border:1px solid rgba(255,182,72,.45);background:rgba(18,2,28,.5);
+  font-family:var(--mono);font-size:min(calc(var(--u)*2.1),7px);
+  letter-spacing:.03em;white-space:nowrap;
+  text-transform:uppercase;color:var(--ember)}
+.offline .dot{width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);
+  min-width:6px;min-height:6px;border-radius:50%;background:var(--ember);
+  animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.2}}
 </style>
 </head>
 <body>
 
 <div class="stage" id="stage">
-  <div class="dust"></div>
-  <div class="horizon"></div>
-  <svg class="fire" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="gB" x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0" stop-color="#ff6a1a" stop-opacity=".55"/>
-        <stop offset=".45" stop-color="#ffb648" stop-opacity=".26"/>
-        <stop offset="1" stop-color="#ffb648" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="gBack" x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0" stop-color="#ff2f8e" stop-opacity=".30"/>
-        <stop offset=".5" stop-color="#ff6a1a" stop-opacity=".14"/>
-        <stop offset="1" stop-color="#ffb648" stop-opacity="0"/>
-      </linearGradient>
-    </defs>
-    <!-- Back row: taller and dimmer, so the fire reads as having depth. -->
-    <g class="eb back" fill="url(#gBack)">
-      <path d="M0 100 Q3.4 88 7 76 Q10.6 88 14 100 Z"/>
-      <path d="M12 100 Q16.1 85 20 70 Q23.9 85 28 100 Z"/>
-      <path d="M25 100 Q28.2 89 31.5 78 Q34.8 89 38 100 Z"/>
-      <path d="M35 100 Q39.3 84 43.5 68 Q47.7 84 52 100 Z"/>
-      <path d="M50 100 Q53.6 87 57.5 74 Q61.4 87 65 100 Z"/>
-      <path d="M62 100 Q66.1 85 70 70 Q73.9 85 78 100 Z"/>
-      <path d="M75 100 Q78.4 88 82 76 Q85.6 88 89 100 Z"/>
-      <path d="M86 100 Q90.1 86 94 72 Q97.9 86 100 100 Z"/>
-    </g>
-    <g class="eb" fill="url(#gB)">
-      <path d="M2 100 Q4.5 93 7.5 86 Q10.5 93 13 100 Z"/>
-      <path d="M11 100 Q13 96 15.5 92 Q18 96 20 100 Z"/>
-      <path d="M18 100 Q20.9 90.5 24.5 81 Q28.1 90.5 31 100 Z"/>
-      <path d="M29 100 Q31 95 33.5 90 Q36 95 38 100 Z"/>
-      <path d="M36 100 Q38.9 92.5 42.5 85 Q46.1 92.5 49 100 Z"/>
-      <path d="M47 100 Q49.3 95.5 52 91 Q54.8 95.5 57 100 Z"/>
-      <path d="M55 100 Q57.9 91 61.5 82 Q65.1 91 68 100 Z"/>
-      <path d="M66 100 Q68.3 94.5 71 89 Q73.8 94.5 76 100 Z"/>
-      <path d="M74 100 Q76.9 92 80.5 84 Q84.1 92 87 100 Z"/>
-      <path d="M85 100 Q87.9 94 91.5 88 Q95.1 94 98 100 Z"/>
-    </g>
-  </svg>
+  <svg class="man" viewBox="-1 0 458 707" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff2f8e"/><stop offset="1" stop-color="#25e0d6"/></linearGradient></defs><path d="M82.46,703.835c-11.455-5.389-16.368-19.048-10.979-30.502c0-0.011,1.329-2.82,3.786-8.281c2.445-5.473,5.981-13.485,10.218-23.513c8.475-20.083,19.808-48.279,31.109-80.505c22.667-64.311,44.863-145.374,44.706-207.181c0-6.6-0.235-12.96-0.736-19.037c-3.998-51.687-33.68-116.585-66.664-171.523C61.048,108.202,25.479,62.461,11.535,45.17c-3.99-4.95-6.102-7.442-6.113-7.454c-8.178-9.661-6.967-24.128,2.706-32.295c9.672-8.178,24.128-6.967,32.306,2.705c0.414,0.501,38.336,45.339,77.964,107.565c39.486,62.473,81.403,141.388,87.849,215.373c0.604,7.465,0.89,15.075,0.89,22.789c-0.154,71.918-23.963,155.472-47.283,222.351c-23.404,66.723-46.679,116.182-46.892,116.652c-3.906,8.304-12.148,13.166-20.751,13.166C88.939,706.022,85.616,705.317,82.46,703.835L82.46,703.835z"/><path d="M342.478,692.851c-0.201-0.47-23.49-49.919-46.892-116.652c-23.334-66.879-47.143-150.433-47.3-222.339c0-7.75,0.297-15.357,0.906-22.799c6.452-73.988,48.375-152.887,87.857-215.362C376.689,53.472,414.6,8.634,415.014,8.122l0.011,0.011c8.17-9.672,22.624-10.881,32.299-2.717c9.657,8.178,10.878,22.634,2.702,32.307c0,0.011-2.126,2.504-6.11,7.453c-3.989,4.936-9.747,12.201-16.687,21.339c-13.888,18.278-32.577,44.066-51.508,73.798c-38.017,59.257-76.341,135.358-80.84,194.51c-0.498,6.099-0.755,12.461-0.755,19.036c-0.106,54.023,16.804,122.966,36.293,182.32c19.428,59.459,41.167,109.735,49.762,128.867c2.445,5.473,3.771,8.281,3.788,8.293c5.389,11.454,0.471,25.102-10.989,30.502c-3.156,1.482-6.469,2.188-9.736,2.188C354.637,706.028,346.383,701.154,342.478,692.851L342.478,692.851z"/><path d="M207.821,203.555L146.225,95.76c-5.324-9.322-3.494-21.02,4.415-28.266l61.597-56.466c8.769-8.049,22.201-8.049,30.969,0l61.597,56.466c7.907,7.235,9.736,18.944,4.415,28.266L247.62,203.555c-4.062,7.104-11.711,11.541-19.897,11.541C219.542,215.096,211.884,210.658,207.821,203.555L207.821,203.555zM195.111,88.914l32.606,57.07l32.617-57.081l-32.611-29.895L195.111,88.914L195.111,88.914z"/></svg>
+  <svg class="grain" aria-hidden="true"><filter id="n"><feTurbulence type="turbulence" baseFrequency=".38 .62" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 .8 0 1 .1 1 0 .85"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+  <div class="frame">
+    <div class="card" id="card">
+      <div class="badge">Black Rock City &middot; Node 4:20 &amp; J</div>
+      <h1>Welcome <em>home</em>.</h1>
+      <p class="sub">Enjoy everyone&rsquo;s favorite gift: free wifi.<br>Enter your email to connect.</p>
 
-  <svg class="man" viewBox="-0.648 -0.055 457 707" aria-hidden="true">
-    <defs>
-      <g id="bm">
-        <path d="M82.46,703.835c-11.455-5.389-16.368-19.048-10.979-30.502l0,0c0-0.011,1.329-2.82,3.786-8.281l0,0
-          c2.445-5.473,5.981-13.485,10.218-23.513l0,0c8.475-20.083,19.808-48.279,31.109-80.505l0,0
-          c22.667-64.311,44.863-145.374,44.706-207.181l0,0c0-6.6-0.235-12.96-0.736-19.037l0,0c-3.998-51.687-33.68-116.585-66.664-171.523
-          l0,0C61.048,108.202,25.479,62.461,11.535,45.17l0,0c-3.99-4.95-6.102-7.442-6.113-7.454l0,0
-          c-8.178-9.661-6.967-24.128,2.706-32.295l0,0c9.672-8.178,24.128-6.967,32.306,2.705l0,0c0.414,0.501,38.336,45.339,77.964,107.565
-          l0,0c39.486,62.473,81.403,141.388,87.849,215.373l0,0c0.604,7.465,0.89,15.075,0.89,22.789l0,0
-          c-0.154,71.918-23.963,155.472-47.283,222.351l0,0c-23.404,66.723-46.679,116.182-46.892,116.652l0,0
-          c-3.906,8.304-12.148,13.166-20.751,13.166l0,0C88.939,706.022,85.616,705.317,82.46,703.835L82.46,703.835z"/>
-        <path d="M342.478,692.851c-0.201-0.47-23.49-49.919-46.892-116.652l0,0c-23.334-66.879-47.143-150.433-47.3-222.339l0,0
-          c0-7.75,0.297-15.357,0.906-22.799l0,0c6.452-73.988,48.375-152.887,87.857-215.362l0,0C376.689,53.472,414.6,8.634,415.014,8.122
-          l0,0l0.011,0.011c8.17-9.672,22.624-10.881,32.299-2.717l0,0c9.657,8.178,10.878,22.634,2.702,32.307l0,0
-          c0,0.011-2.126,2.504-6.11,7.453l0,0c-3.989,4.936-9.747,12.201-16.687,21.339l0,0c-13.888,18.278-32.577,44.066-51.508,73.798l0,0
-          c-38.017,59.257-76.341,135.358-80.84,194.51l0,0c-0.498,6.099-0.755,12.461-0.755,19.036l0,0
-          c-0.106,54.023,16.804,122.966,36.293,182.32l0,0c19.428,59.459,41.167,109.735,49.762,128.867l0,0
-          c2.445,5.473,3.771,8.281,3.788,8.293l0,0c5.389,11.454,0.471,25.102-10.989,30.502l0,0c-3.156,1.482-6.469,2.188-9.736,2.188l0,0
-          C354.637,706.028,346.383,701.154,342.478,692.851L342.478,692.851z"/>
-        <path d="M207.821,203.555L146.225,95.76c-5.324-9.322-3.494-21.02,4.415-28.266l0,0l61.597-56.466
-          c8.769-8.049,22.201-8.049,30.969,0l0,0l61.597,56.466c7.907,7.235,9.736,18.944,4.415,28.266l0,0L247.62,203.555
-          c-4.062,7.104-11.711,11.541-19.897,11.541l0,0C219.542,215.096,211.884,210.658,207.821,203.555L207.821,203.555z M195.111,88.914
-          l32.606,57.07l32.617-57.081l-32.611-29.895L195.111,88.914L195.111,88.914z"/>
-      </g>
-    </defs>
-    <use href="#bm" class="ghost gn"/>
-    <use href="#bm" class="ghost ge"/>
-    <use href="#bm" class="core"/>
-  </svg>
+      <div class="slot">
+        <input id="email" type="text" placeholder="you@default-world.com"
+               readonly inputmode="none" autocomplete="off"
+               autocorrect="off" autocapitalize="off" spellcheck="false">
+      </div>
 
-  <div class="card" id="card">
-    <div class="badge">Black Rock City &middot; 4:20 &amp; J</div>
-    <h1>Welcome <em>home</em>.</h1>
-    <p class="sub">Enjoy everyone&rsquo;s favorite gift: free wifi.<br>Enter your email to connect.</p>
+      <button class="btn" id="go" disabled>Connect to network</button>
 
-    <div class="slot">
-      <input id="email" type="text" placeholder="you@default-world.com"
-             readonly inputmode="none" autocomplete="off"
-             autocorrect="off" autocapitalize="off" spellcheck="false">
+      <p class="fine">
+        By connecting you agree to radical self-reliance, to hydrate,
+        and to leave no trace. MOOP is forever.
+      </p>
     </div>
-
-    <button class="btn" id="go" disabled>Connect</button>
-
-    <p class="fine">
-      By connecting you agree to radical self-reliance, to hydrate,<br>
-      and to leave no trace. MOOP is forever.
-    </p>
+    <div class="ring"><div class="beam"></div></div>
   </div>
 
   <div class="bubble" id="bubble"><span class="tail"></span><span id="btext"></span></div>
@@ -461,11 +294,18 @@
     // positioned, so leaving it there would resolve left/top against the
     // card's box while every coordinate here is measured in stage space —
     // which walks the field off the frame and into the overflow clip.
+    // Land at its current spot with the dart transition suppressed — its
+    // left/top go from 0 (in the slot) to a big stage-space number here
+    // with no visual move, and we don't want to animate that jump. The
+    // reflow commits this as the baseline; the very next jump() darts.
+    input.style.transition = 'none';
     stage.appendChild(input);
     input.classList.add('loose');
     input.style.width = w + 'px';
     input.style.left  = (r.left - b.x) + 'px';
     input.style.top   = (r.top  - b.y) + 'px';
+    void input.offsetWidth;
+    input.style.transition = '';       // hand the dart back to the stylesheet
     loose = true;
   }
 
