@@ -1,0 +1,4 @@
+# Arduino build cache
+/build/
+*.bin
+.DS_Store
