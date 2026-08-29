@@ -1,0 +1,8 @@
+CommieCast — background color
+HEX   #C92349
+RGB   rgb(201, 35, 73)
+HSL   hsl(346, 70%, 46%)
+CMYK  0 / 83 / 64 / 21  (naive conversion — profile it for print)
+
+Logo color: #FFFFFF (white)
+Source: /Users/robby/Downloads/image.png (3000x2000), background is a flat fill, 94% of pixels.

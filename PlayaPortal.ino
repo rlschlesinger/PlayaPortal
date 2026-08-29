@@ -23,7 +23,7 @@
 #include "portal_gz.h"
 
 // ---------------------------------------------------------------- config ---
-static const char *AP_SSID = "Burning Man WiFi";
+static const char *AP_SSID = "CommieCast";
 static const char *AP_PASS = nullptr;   // nullptr = open network
 static const uint8_t AP_CHANNEL = 6;
 static const uint8_t AP_MAX_CLIENTS = 8;

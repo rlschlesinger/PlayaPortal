@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Welcome Home — Burning Man WiFi</title>
+<title>CommieCast — People's Network</title>
 <style>
 :root{
-  --dust:#efe0c2;--dust-dim:#bda98a;
-  --fire:#ff6a1a;--ember:#ffb648;--neon:#ff2f8e;--el:#25e0d6;
-  --ink:#12021c;--panel:#170529;
+  /* CommieCast brand: crimson field, white wordmark. Gold + near-black are
+     the constructivist accents. */
+  --red:#c92349;--red-dk:#8f1533;--red-lo:#e0446a;
+  --white:#ffffff;--cream:#f4ecd8;--gold:#e8b33d;
+  --ink:#1a070f;
+  --w-dim:rgba(255,255,255,.62);
   /* locally installed only — nothing on this network to fetch from */
   --display:Impact,Haettenschweiler,"Arial Narrow","Avenir Next Condensed","Helvetica Neue Condensed",sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
@@ -16,8 +19,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:#07070b;display:flex;align-items:center;justify-content:center;
-  font:16px/1.5 var(--sans);color:var(--dust)}
+body{background:var(--red-dk);display:flex;align-items:center;justify-content:center;
+  font:16px/1.5 var(--sans);color:var(--white)}
 
 /* --- stage: everything is measured against this, capped 1000x1000 -------
    --u = 1% short side, --uh = 1% height, both written by JS. Six size
@@ -33,36 +36,34 @@ body{background:#07070b;display:flex;align-items:center;justify-content:center;
   width:min(100vw,1000px);height:min(100vh,1000px);
   display:flex;align-items:center;justify-content:center;
   padding:calc(var(--u)*4);
-  /* charcoal, with a warm pool centred behind the card so the Man glows up
-     through the frosted glass. */
+  /* crimson field, with a brighter pool centred behind the card so the star
+     glows up through the frosted glass. */
   background:
-    radial-gradient(62% 48% at 50% 60%,rgba(255,106,26,.12),transparent 70%),
-    radial-gradient(120% 100% at 30% 0%,#120a18,#070509 70%,#050408)}
+    radial-gradient(64% 50% at 50% 58%,rgba(224,68,106,.45),transparent 70%),
+    radial-gradient(120% 100% at 30% 0%,#d3305a,var(--red) 44%,var(--red-dk))}
 .grain{position:absolute;inset:0;width:100%;height:100%;z-index:1;
-  pointer-events:none;opacity:.7;mix-blend-mode:overlay}
-/* one vector motif, centred *behind* the card so it dissolves into a vague
-   figure through the frosted glass. Duotone fill (#mg): neon pink at the feet
-   up to cyan EL-wire at the head — the beam's two inks, no warm cast, so the
-   legs that poke out below read cool instead of orange. Lifted opacity
-   because the frost dims whatever is behind it. */
-.man{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);
-  height:calc(var(--uh)*64);width:auto;fill:url(#mg);opacity:.6;
-  filter:drop-shadow(0 0 calc(var(--u)*2) rgba(255,47,142,.45))
-         drop-shadow(0 0 calc(var(--u)*7) rgba(37,224,214,.32));
+  pointer-events:none;opacity:.5;mix-blend-mode:overlay}
+/* one motif — a red star — centred *behind* the card so it dissolves into a
+   vague glowing shape through the frosted glass. Gold, lifted opacity because
+   the frost dims whatever is behind it. */
+.star{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);
+  width:calc(var(--uh)*70);height:auto;fill:var(--gold);opacity:.5;
+  filter:drop-shadow(0 0 calc(var(--u)*3) rgba(232,179,61,.6))
+         drop-shadow(0 0 calc(var(--u)*9) rgba(255,255,255,.28));
   z-index:0;pointer-events:none}
 
-/* --- the card: frosted glass, the Man showing through as a vague shape -- */
+/* --- the card: frosted glass, the star showing through as a vague shape -- */
 .frame{position:relative;z-index:2;width:100%;max-width:min(430px,calc(var(--u)*88));
   border-radius:var(--r)}
 .card{position:relative;border-radius:var(--r);overflow:hidden;
   padding:calc(var(--u)*5) calc(var(--u)*4.6) calc(var(--u)*4);
-  /* milky panel + blur = frosted glass: the Man behind reads as a soft
-     silhouette without ever fighting the text on top. */
-  background:linear-gradient(180deg,rgba(239,224,194,.08),rgba(239,224,194,.02) 46%),rgba(19,4,32,.46);
-  -webkit-backdrop-filter:blur(calc(var(--u)*2.6)) saturate(1.2);
-  backdrop-filter:blur(calc(var(--u)*2.6)) saturate(1.2);
-  border:1px solid rgba(239,224,194,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 calc(var(--u)*2) calc(var(--u)*8) rgba(0,0,0,.4)}
+  /* milky red panel + blur = frosted glass: the star behind reads as a soft
+     glow without ever fighting the text on top. */
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 46%),rgba(122,14,42,.44);
+  -webkit-backdrop-filter:blur(calc(var(--u)*2.6)) saturate(1.15);
+  backdrop-filter:blur(calc(var(--u)*2.6)) saturate(1.15);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 calc(var(--u)*2) calc(var(--u)*8) rgba(0,0,0,.4)}
 /* travelling beam as a crisp ring ON TOP of the glass, so it stays sharp and
    never bleeds through the frost. A rotating conic square supplies the moving
    light; the ring mask reveals only the 1.5px border slice of it. */
@@ -72,35 +73,40 @@ body{background:#07070b;display:flex;align-items:center;justify-content:center;
   -webkit-mask-composite:xor;mask-composite:exclude}
 .beam{position:absolute;left:50%;top:50%;width:210%;height:0;padding-bottom:210%;
   transform:translate(-50%,-50%);
-  background:conic-gradient(from 0deg,transparent 0 58%,rgba(37,224,214,.85) 76%,var(--neon) 88%,transparent 95%);
+  background:conic-gradient(from 0deg,transparent 0 58%,rgba(255,255,255,.9) 76%,var(--gold) 88%,transparent 95%);
   will-change:transform;animation:spin 5.5s linear infinite}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(1turn)}}
 
-.badge{display:flex;align-items:center;gap:calc(var(--u)*1.8);
+/* --- brand wordmark: the CommieCast logo, white on the crimson glass ---- */
+.brand{width:min(72%,calc(var(--u)*56));margin:0 auto calc(var(--u)*3.4);display:block}
+.brand svg{width:100%;height:auto;display:block;
+  filter:drop-shadow(0 calc(var(--u)*.6) calc(var(--u)*2) rgba(0,0,0,.35))}
+
+.badge{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.8);
   margin-bottom:calc(var(--u)*3);font-family:var(--mono);font-size:var(--mn);
-  letter-spacing:.14em;text-transform:uppercase;color:var(--dust-dim)}
+  letter-spacing:.14em;text-transform:uppercase;color:var(--w-dim)}
 .badge::before{content:"";width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);
-  min-width:5px;min-height:5px;border-radius:50%;background:var(--el)}
+  min-width:5px;min-height:5px;border-radius:50%;background:var(--gold)}
 h1{margin:0 0 calc(var(--u)*1.8);font-family:var(--display);font-weight:400;
   font-size:var(--h1);line-height:.92;letter-spacing:.01em;text-transform:uppercase;
-  color:#fff8ec}
-h1 em{font-style:normal;color:var(--ember)}
-.sub{margin:0 0 calc(var(--u)*4);font-size:var(--sub);color:var(--dust-dim)}
+  color:var(--white);text-align:center}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{margin:0 0 calc(var(--u)*4);font-size:var(--sub);color:var(--w-dim);text-align:center}
 
 /* --- form furniture: real and legible. The field is the one lit thing. */
 .slot{position:relative;height:var(--row)}
 #email{position:absolute;left:0;top:0;width:100%;height:100%;
   padding:0 calc(var(--u)*3.4);border-radius:calc(var(--u)*1.6);
-  background:rgba(255,47,142,.07);border:1px solid rgba(255,47,142,.5);
-  color:#fff;font-family:var(--sans);font-size:var(--form);
-  box-shadow:0 0 calc(var(--u)*3.4) rgba(255,47,142,.3),inset 0 0 calc(var(--u)*3) rgba(255,47,142,.1);
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.62);
+  color:var(--white);font-family:var(--sans);font-size:var(--form);
+  box-shadow:0 0 calc(var(--u)*3.4) rgba(255,255,255,.28),inset 0 0 calc(var(--u)*3) rgba(255,255,255,.12);
   caret-color:transparent;cursor:pointer;will-change:left,top}
-#email::placeholder{color:rgba(239,224,194,.42)}
+#email::placeholder{color:rgba(255,255,255,.5)}
 /* cut loose: absolute within the stage. No width, transform or keyframes
    here — JS owns those inline. */
 #email.loose{position:absolute;left:0;top:0;z-index:6;height:var(--row);
-  border-color:var(--neon);
-  box-shadow:0 0 calc(var(--u)*5) rgba(255,47,142,.5),0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.6);
+  border-color:var(--gold);
+  box-shadow:0 0 calc(var(--u)*5) rgba(232,179,61,.6),0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.6);
   /* Dart via transform, not left/top: a composited move on the field's own
      layer, so the frosted card and the feTurbulence grain never repaint
      mid-dart — the difference between clunky and smooth on phones. JS owns
@@ -109,21 +115,21 @@ h1 em{font-style:normal;color:var(--ember)}
   will-change:transform;
   transition:transform .16s cubic-bezier(.2,.75,.2,1)}
 .btn{margin-top:calc(var(--u)*2.6);width:100%;height:var(--row);
-  border:1px solid rgba(255,182,72,.4);border-radius:calc(var(--u)*1.6);
-  background:rgba(255,182,72,.09);color:var(--ember);
+  border:1px solid rgba(255,255,255,.5);border-radius:calc(var(--u)*1.6);
+  background:rgba(255,255,255,.1);color:var(--white);
   font-family:var(--mono);font-size:var(--mn);letter-spacing:.22em;
-  text-transform:uppercase;opacity:.55;cursor:not-allowed}
+  text-transform:uppercase;opacity:.62;cursor:not-allowed}
 .fine{margin:calc(var(--u)*3.4) 0 0;font-family:var(--mono);font-size:var(--mn);
-  line-height:1.7;color:rgba(189,169,138,.55)}
+  line-height:1.7;color:rgba(255,255,255,.55);text-align:center}
 
-/* --- taunt: bright card against the dark, one hard neon offset -------- */
+/* --- taunt: bright card against the crimson, one hard gold offset ------- */
 .bubble{position:absolute;z-index:9;pointer-events:none;opacity:0;
   max-width:calc(var(--u)*54);padding:calc(var(--u)*2.4) calc(var(--u)*3);
-  background:#f6ecd8;color:var(--ink);
+  background:var(--cream);color:var(--ink);
   border:calc(var(--u)*.5) solid var(--ink);border-radius:calc(var(--u)*1.4);
   font-family:var(--display);font-style:italic;text-transform:uppercase;
   font-size:clamp(15px,calc(var(--u)*4.1),34px);line-height:1.05;letter-spacing:.01em;
-  text-wrap:balance;box-shadow:calc(var(--u)*.9) calc(var(--u)*1) 0 var(--neon)}
+  text-wrap:balance;box-shadow:calc(var(--u)*.9) calc(var(--u)*1) 0 var(--gold)}
 .bubble.show{animation:pop .3s cubic-bezier(.2,1.5,.4,1) forwards}
 @keyframes pop{
   0%{opacity:0;transform:scale(.6) rotate(-9deg)}
@@ -131,33 +137,33 @@ h1 em{font-style:normal;color:var(--ember)}
   100%{opacity:1;transform:scale(1) rotate(-2deg)}}
 .bubble .tail{display:none;position:absolute;left:var(--tx,50%);
   width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);margin-left:calc(var(--u)*-1.4);
-  background:#f6ecd8;border:calc(var(--u)*.5) solid var(--ink);transform:rotate(45deg)}
+  background:var(--cream);border:calc(var(--u)*.5) solid var(--ink);transform:rotate(45deg)}
 .bubble.tail-up .tail{display:block;top:calc(var(--u)*-1.6);border-right:0;border-bottom:0}
 .bubble.tail-down .tail{display:block;bottom:calc(var(--u)*-1.6);border-left:0;border-top:0}
 
-/* --- payoff: the light it was holding back. Centred, bloomed, loud. --- */
+/* --- payoff: the star it was holding back. Centred, bloomed, loud. ----- */
 .fade{position:relative;text-align:center;padding:calc(var(--u)*2) 0;
   animation:fade .5s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}}
 .fade::before{content:"";position:absolute;left:50%;top:38%;width:150%;height:0;
   padding-bottom:150%;transform:translate(-50%,-50%);pointer-events:none;
-  background:radial-gradient(closest-side,rgba(255,106,26,.4),rgba(255,47,142,.16) 46%,transparent 72%)}
-.fade .badge{display:inline-flex;color:var(--el)}
+  background:radial-gradient(closest-side,rgba(232,179,61,.42),rgba(255,255,255,.14) 46%,transparent 72%)}
+.fade .badge{display:inline-flex;color:var(--gold)}
 .fade h1{position:relative;font-size:calc(var(--h1)*1.12);
-  text-shadow:0 0 calc(var(--u)*2) rgba(255,182,72,.85),0 0 calc(var(--u)*7) rgba(255,106,26,.6)}
-.fade h1 em{color:var(--neon);text-shadow:0 0 calc(var(--u)*2.4) rgba(255,47,142,.9)}
-.fade .sub{position:relative;margin-bottom:0;color:var(--dust);
+  text-shadow:0 0 calc(var(--u)*2) rgba(232,179,61,.85),0 0 calc(var(--u)*7) rgba(255,255,255,.5)}
+.fade h1 em{color:var(--gold);text-shadow:0 0 calc(var(--u)*2.4) rgba(232,179,61,.9)}
+.fade .sub{position:relative;margin-bottom:0;color:var(--white);
   font-size:calc(var(--sub)*1.15)}
-.fade .fine{position:relative;color:rgba(239,224,194,.6)}
+.fade .fine{position:relative;color:rgba(255,255,255,.7)}
 .offline{position:relative;display:inline-flex;align-items:center;
   gap:calc(var(--u)*1.8);margin-top:calc(var(--u)*3.4);
   padding:calc(var(--u)*1.6) calc(var(--u)*2.6);border-radius:calc(var(--u)*1.4);
-  border:1px solid rgba(255,182,72,.45);background:rgba(18,2,28,.5);
+  border:1px solid rgba(232,179,61,.55);background:rgba(26,7,15,.45);
   font-family:var(--mono);font-size:min(calc(var(--u)*2.1),7px);
   letter-spacing:.03em;white-space:nowrap;
-  text-transform:uppercase;color:var(--ember)}
+  text-transform:uppercase;color:var(--gold)}
 .offline .dot{width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);
-  min-width:6px;min-height:6px;border-radius:50%;background:var(--ember);
+  min-width:6px;min-height:6px;border-radius:50%;background:var(--gold);
   animation:breathe 2.4s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.2}}
 </style>
@@ -165,25 +171,32 @@ h1 em{font-style:normal;color:var(--ember)}
 <body>
 
 <div class="stage" id="stage">
-  <svg class="man" viewBox="-1 0 458 707" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff2f8e"/><stop offset="1" stop-color="#25e0d6"/></linearGradient></defs><path d="M82.46,703.835c-11.455-5.389-16.368-19.048-10.979-30.502c0-0.011,1.329-2.82,3.786-8.281c2.445-5.473,5.981-13.485,10.218-23.513c8.475-20.083,19.808-48.279,31.109-80.505c22.667-64.311,44.863-145.374,44.706-207.181c0-6.6-0.235-12.96-0.736-19.037c-3.998-51.687-33.68-116.585-66.664-171.523C61.048,108.202,25.479,62.461,11.535,45.17c-3.99-4.95-6.102-7.442-6.113-7.454c-8.178-9.661-6.967-24.128,2.706-32.295c9.672-8.178,24.128-6.967,32.306,2.705c0.414,0.501,38.336,45.339,77.964,107.565c39.486,62.473,81.403,141.388,87.849,215.373c0.604,7.465,0.89,15.075,0.89,22.789c-0.154,71.918-23.963,155.472-47.283,222.351c-23.404,66.723-46.679,116.182-46.892,116.652c-3.906,8.304-12.148,13.166-20.751,13.166C88.939,706.022,85.616,705.317,82.46,703.835L82.46,703.835z"/><path d="M342.478,692.851c-0.201-0.47-23.49-49.919-46.892-116.652c-23.334-66.879-47.143-150.433-47.3-222.339c0-7.75,0.297-15.357,0.906-22.799c6.452-73.988,48.375-152.887,87.857-215.362C376.689,53.472,414.6,8.634,415.014,8.122l0.011,0.011c8.17-9.672,22.624-10.881,32.299-2.717c9.657,8.178,10.878,22.634,2.702,32.307c0,0.011-2.126,2.504-6.11,7.453c-3.989,4.936-9.747,12.201-16.687,21.339c-13.888,18.278-32.577,44.066-51.508,73.798c-38.017,59.257-76.341,135.358-80.84,194.51c-0.498,6.099-0.755,12.461-0.755,19.036c-0.106,54.023,16.804,122.966,36.293,182.32c19.428,59.459,41.167,109.735,49.762,128.867c2.445,5.473,3.771,8.281,3.788,8.293c5.389,11.454,0.471,25.102-10.989,30.502c-3.156,1.482-6.469,2.188-9.736,2.188C354.637,706.028,346.383,701.154,342.478,692.851L342.478,692.851z"/><path d="M207.821,203.555L146.225,95.76c-5.324-9.322-3.494-21.02,4.415-28.266l61.597-56.466c8.769-8.049,22.201-8.049,30.969,0l61.597,56.466c7.907,7.235,9.736,18.944,4.415,28.266L247.62,203.555c-4.062,7.104-11.711,11.541-19.897,11.541C219.542,215.096,211.884,210.658,207.821,203.555L207.821,203.555zM195.111,88.914l32.606,57.07l32.617-57.081l-32.611-29.895L195.111,88.914L195.111,88.914z"/></svg>
+  <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 L61 38 L98 38 L68 60 L79 96 L50 74 L21 96 L32 60 L2 38 L39 38 Z"/></svg>
   <svg class="grain" aria-hidden="true"><filter id="n"><feTurbulence type="turbulence" baseFrequency=".38 .62" numOctaves="4" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 .8 0 1 .1 1 0 .85"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
   <div class="frame">
     <div class="card" id="card">
-      <div class="badge">Black Rock City &middot; 4:20 &amp; J</div>
-      <h1>Welcome <em>home</em>.</h1>
-      <p class="sub">Enjoy everyone&rsquo;s favorite gift: free wifi.<br>Enter your email to connect.</p>
+      <div class="brand">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2778 937" width="2778" height="937" role="img" aria-label="CommieCast logo">
+  <title>CommieCast logo (white)</title>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M128.5 935.62C80.07 928.56 39.02 898.37 16.45 853.23C-1.33 817.66 -4.39 774.38 8.14 736C23.08 690.27 59.57 653.44 104.07 639.19C136.8 628.7 175.98 630.45 206.74 643.77C217 648.21 236.58 660.81 242 666.46C244.92 669.5 245.5 670.84 245.5 674.52C245.5 678.44 244.97 679.46 240.64 683.86C232.59 692.03 228.79 691.67 215.39 681.45C197.67 667.93 180.67 662.21 155.41 661.28C145.78 660.92 137.28 661.17 131.93 661.95C85.77 668.7 45.87 705.85 33.33 753.75C29.82 767.16 28.96 791.11 31.46 806.03C35.88 832.5 47.25 854.5 66.37 873.63C77.85 885.11 89.91 893.46 103.36 899.26C140.16 915.13 184.59 909.93 217.76 885.86C228.87 877.8 234.31 877.03 240.9 882.57C246.82 887.55 247.42 896.98 242.21 903.16C237.98 908.19 224.82 917.48 214.85 922.47C204.3 927.75 190.26 932.29 177.5 934.54C165.2 936.71 139.81 937.27 128.5 935.62ZM426.5 936.06C373.75 929.9 331.15 900.33 309.02 854.5C300.33 836.49 295.67 818.62 294.03 797C289.16 732.58 320.01 675.56 374.5 648.26C410.47 630.24 456.86 627.29 496.65 640.51C557.86 660.83 596.93 716.82 596.99 784.29C597.04 832.81 576.63 877.03 541.5 904.5C521.75 919.95 501.87 928.94 476.13 934.08C465.17 936.26 437.66 937.36 426.5 936.06ZM1891.5 936.4C1877.23 934.31 1868.77 932.54 1861.06 930.02C1818.87 916.23 1783.32 881.82 1767.05 839C1757.55 814.02 1754.96 779.57 1760.56 752.65C1771.22 701.32 1809.67 656.77 1857.5 640.31C1890.42 628.99 1930.03 629.86 1960.76 642.58C1980.37 650.7 2001.27 665.6 2002.54 672.35C2003.33 676.62 2002.24 679.12 1997.28 684.32C1989.94 692.02 1985.6 691.52 1972.39 681.45C1954.67 667.93 1937.67 662.21 1912.41 661.28C1902.78 660.92 1894.28 661.17 1888.93 661.95C1845.96 668.23 1807.55 701.41 1793.02 744.79C1785.04 768.61 1784.89 800.1 1792.65 823.87C1803.33 856.58 1828.11 884.63 1858.72 898.65C1881.01 908.85 1910.98 911.1 1936 904.44C1947.05 901.5 1963.1 894.11 1971.97 887.87C1975.39 885.47 1979.83 882.49 1981.84 881.27C1995.66 872.83 2009.73 890.66 1999.17 903.21C1994.98 908.19 1981.78 917.5 1971.85 922.47C1961.3 927.75 1947.26 932.29 1934.5 934.54C1925.79 936.07 1897.61 937.3 1891.5 936.4ZM2405.17 935.96C2368.45 931.35 2338.54 913.53 2322.72 886.85C2317.34 877.78 2316.43 873.8 2318.7 869.26C2321.5 863.62 2325.13 861.5 2332 861.5C2339.03 861.5 2342.02 863.36 2346.65 870.58C2355.76 884.79 2363.01 891.37 2377.5 898.55C2388.64 904.08 2399.25 906.84 2413.37 907.88C2433.56 909.37 2448.38 906.97 2462.88 899.88C2481.81 890.61 2492.02 873.99 2491.99 852.54C2491.95 833.84 2484.83 819.11 2470.62 808.33C2458.21 798.93 2446.03 794.72 2417.74 790.02C2384.56 784.52 2364.86 775.67 2347.82 758.61C2332.97 743.74 2326.28 726.27 2327.31 705C2328.18 687 2333.8 673.55 2345.73 660.91C2360.94 644.78 2382.32 635.6 2411.01 632.88C2445.04 629.65 2474.86 639.71 2497.08 661.92C2505.9 670.75 2512.35 679.89 2513.95 685.83C2514.92 689.42 2514.8 690.66 2513.13 694.44C2510.79 699.74 2506.98 702 2500.42 702C2494.25 702 2490.22 699.41 2485.62 692.48C2471.61 671.38 2450.35 660.98 2421.29 661.01C2384.5 661.05 2360.33 676.9 2357.04 703.14C2354.56 722.85 2362.8 739.42 2380.21 749.79C2388.19 754.54 2403.08 759.59 2416.16 761.97C2443.38 766.92 2450.04 768.36 2459 771.21C2477.04 776.94 2489.39 784.16 2500.5 795.47C2508.83 803.95 2513.23 811.06 2517.07 822.24C2528.64 855.87 2518.62 894.02 2492.72 914.99C2481.65 923.96 2465.02 931.36 2448.85 934.51C2438.86 936.46 2415.37 937.24 2405.17 935.96ZM664.9 930.73C663.03 929.48 660.71 926.89 659.75 924.98C658.11 921.72 658 912.91 658 783.9L658 646.3L660.25 643C665.08 635.93 675.01 634.02 681.81 638.87C684.3 640.64 696.57 664.28 746.35 763.22L807.83 885.39L813.3 873.95C816.31 867.65 830.01 839.78 843.76 812C857.5 784.22 882.29 734.15 898.83 700.71L928.91 639.93L933.6 637.85C941.66 634.29 949.87 637 953.38 644.38C954.85 647.49 955 660.46 955 784.65C955 912.94 954.89 921.72 953.25 924.98C948.32 934.79 934.21 935.7 927.73 926.63L925.5 923.5L925 814.1L924.5 704.7L889.56 776.1C812.76 933.03 818.62 921.46 814.77 923.84C808.49 927.72 799.65 926.45 795.24 921.05C794.55 920.2 770.25 872.11 741.24 814.2L688.5 708.89L688 815.7C687.51 920.82 687.47 922.56 685.47 926C681.5 932.82 671.48 935.13 664.9 930.73ZM1036.9 930.73C1035.03 929.48 1032.71 926.89 1031.75 924.98C1030.11 921.72 1030 912.91 1030 783.9L1030 646.3L1032.25 643C1034.99 638.98 1040.33 636 1044.77 636C1049.42 636 1055.44 639.35 1057.77 643.22C1058.85 645.02 1086.69 700.13 1119.62 765.68C1152.55 831.23 1179.76 884.55 1180.09 884.18C1180.41 883.81 1192.75 858.97 1207.51 829C1222.26 799.03 1249.32 744.22 1267.63 707.21L1300.93 639.92L1305.61 637.85C1313.71 634.27 1321.19 636.63 1325.15 644.02C1326.92 647.33 1327 653.04 1327 784.5C1327 915.95 1326.92 921.67 1325.15 925.02C1319.93 934.84 1306.21 935.71 1299.73 926.63L1297.5 923.5L1297 814.1L1296.5 704.69L1243.45 813.09C1185.15 932.22 1188.67 926 1179.42 926C1174.1 926 1170.83 924.8 1168.01 921.81C1166.81 920.54 1142.13 872.09 1113.16 814.15L1060.5 708.81L1060 815.65C1059.51 920.24 1059.46 922.57 1057.5 925.89C1053.43 932.78 1043.47 935.12 1036.9 930.73ZM1409.9 930.73C1408.03 929.48 1405.71 926.89 1404.75 924.98C1403.11 921.72 1403 912.91 1403 783.9L1403 646.3L1405.25 643C1411.85 633.33 1425.55 633.89 1430.75 644.04L1433 648.42L1433 784.5L1433 920.58L1430.75 924.96C1426.77 932.73 1416.96 935.45 1409.9 930.73ZM1515.9 930.73C1514.03 929.48 1511.71 926.89 1510.75 924.98C1509.11 921.72 1509 912.91 1509 783.9L1509 646.3L1511.25 643C1512.49 641.19 1515.07 638.87 1516.98 637.85C1520.3 636.09 1524.86 636 1612.98 636C1699.09 636 1705.74 636.12 1708.93 637.75C1714.25 640.47 1716.5 644.25 1716.5 650.5C1716.5 656.75 1714.25 660.53 1708.93 663.25C1705.75 664.87 1699.53 665 1622.25 665L1539 665L1539 717L1539 769L1598.06 769C1637.51 769 1658.56 769.36 1661.46 770.09C1669.31 772.07 1673.83 779.95 1671.74 788C1670.57 792.51 1668.46 794.84 1663.5 797.12C1659.76 798.84 1655.57 798.96 1599.25 798.98L1539 799L1539 851.5L1539 904L1621.75 904.02C1700.8 904.04 1704.69 904.13 1708.67 905.94C1713.71 908.23 1716.1 911.61 1716.68 917.26C1717.22 922.58 1714.76 927.62 1710.1 930.73L1706.7 933L1613 933L1519.3 933L1515.9 930.73ZM2040.9 930.73C2036.85 928.03 2034 922.8 2034 918.08C2034 913.29 2147.16 644.54 2150.78 640.73C2156.1 635.13 2165.43 634.7 2171.07 639.8C2173.41 641.92 2179.25 654.82 2198.1 699.5C2211.33 730.85 2229.27 773.38 2237.98 794C2246.69 814.62 2261.73 850.25 2271.41 873.16C2290.12 917.47 2290.75 919.61 2287.01 925.76C2281.08 935.48 2266.68 935.34 2261.34 925.5C2260.14 923.3 2253.9 908.67 2247.45 893C2241.01 877.33 2235.04 863.94 2234.18 863.25C2232.96 862.28 2216.76 862 2160.83 862L2089.05 862L2087.6 864.25C2086.81 865.49 2080.67 879.78 2073.98 896C2067.28 912.22 2061.37 926.31 2060.84 927.3C2057.82 932.94 2046.99 934.8 2040.9 930.73ZM2651.99 930.75C2650.17 929.51 2647.74 927.23 2646.59 925.68L2644.5 922.85L2644.24 792.93L2643.98 663L2596.89 663C2545.23 663 2546.27 663.12 2542.64 656.96C2540.21 652.86 2540.49 644.92 2543.17 641.51C2547.69 635.76 2542.71 636 2659.5 636C2750.85 636 2767.58 636.22 2770.51 637.44C2775.17 639.39 2777.99 644.26 2778 650.37C2778 654.69 2777.57 655.67 2774.12 659.12L2770.24 663L2722.12 663L2674 663L2674 792.75C2673.99 920.46 2673.96 922.55 2672.01 925.76C2667.7 932.83 2658.43 935.14 2651.99 930.75ZM468 906.47C496.72 901.78 524.53 885.03 541.93 861.93C552.65 847.7 558.91 834.61 563.53 816.76C566.79 804.17 568.04 778.53 566.06 764.98C559.33 719 528.36 681.47 485.2 667.01C461.15 658.96 428.86 658.95 404.82 667.01C367.15 679.63 338.87 709.34 327.64 748.09C323.7 761.71 322.69 771.32 323.26 789.82C323.69 803.54 324.25 808.32 326.45 816.76C343.16 880.89 400.83 917.44 468 906.47ZM2224 836.38C2224 835.49 2161.67 684.99 2161.42 685.27C2161 685.73 2099 835.88 2099 836.43C2099 836.74 2127.12 837 2161.5 837C2195.88 837 2224 836.72 2224 836.38ZM1269.29 545.55C1223.42 533.6 1195.98 519.03 1169.45 492.53C1154.08 477.18 1145.62 465.62 1136.15 447C1126.07 427.21 1115 390.98 1115 377.81C1115 366.16 1121.31 356.47 1130.71 353.68C1133.36 352.89 1140.25 351.67 1146.02 350.97C1155.33 349.84 1157.14 349.89 1162.24 351.37C1168.5 353.2 1174.52 358.22 1175.59 362.52C1176.41 365.79 1177.07 365.64 1179.69 361.59C1182.99 356.5 1190.5 353.32 1203.74 351.4C1216.56 349.54 1221.82 350 1228.55 353.58L1233.2 356.05L1246.85 352.42C1259.63 349.03 1260.85 348.87 1266 349.99C1269.03 350.65 1272.52 351.84 1273.78 352.64C1275.98 354.03 1276.14 353.91 1278.52 348.79C1279.87 345.88 1280.98 343.05 1280.99 342.5C1280.99 341.95 1279.17 338.8 1276.94 335.5C1266.89 320.63 1260 302.32 1260 290.49C1260 273.58 1269.82 259.98 1284.91 256L1289.31 254.84L1209.73 175.17L1130.15 95.5L1128.46 89.6C1126.51 82.78 1126.99 76.72 1129.98 70.54C1131.24 67.95 1143.4 55.07 1163.72 34.83C1194.55 4.12 1195.67 3.13 1201.29 1.51C1207.47 -0.28 1212.65 0.06 1219 2.66C1221.34 3.61 1250.13 31.7 1306 87.51L1389.5 170.93L1393.85 169.82C1399.06 168.49 1406.43 169.87 1411.79 173.18C1414.02 174.56 1417.11 175.38 1420.43 175.48C1429.58 175.75 1432.72 178.12 1459.18 204.73C1482.82 228.51 1483.88 229.73 1485.5 235.32C1486.42 238.52 1486.91 242.22 1486.58 243.54C1486.13 245.33 1486.85 247.1 1489.37 250.4C1493.85 256.27 1495.61 263.51 1494.06 269.66C1493.43 272.18 1493.04 274.39 1493.2 274.56C1493.37 274.73 1530.62 312.26 1576 357.96C1666.44 449.04 1662.66 444.71 1661.45 455.5C1661.15 458.25 1660.03 462.3 1658.98 464.51C1657.75 467.07 1645.42 480.1 1624.78 500.66C1594.23 531.08 1592.21 532.89 1587.07 534.4C1580.35 536.38 1579.66 536.38 1572.93 534.42C1567.66 532.88 1565.21 530.55 1488.29 453.72C1437.68 403.17 1408.92 375.14 1408.62 376.06C1408.36 376.85 1407.37 379.98 1406.42 383C1405.1 387.19 1403.33 389.82 1399.02 394.05C1394.2 398.77 1392.24 399.93 1385.93 401.8C1376.72 404.53 1370.58 404.58 1360.41 401.98C1350.39 399.43 1339.99 394.53 1328.38 386.9L1319.26 380.91L1313.49 383.46C1307.93 385.92 1307.77 386.09 1309.42 387.91C1310.36 388.95 1311.76 392.21 1312.54 395.15C1313.78 399.83 1313.76 401.69 1312.39 410C1311.53 415.23 1310.17 422.12 1309.37 425.31C1308 430.76 1308.04 431.32 1309.87 434.31C1313.42 440.12 1314.18 445.16 1312.95 454.75C1310.66 472.69 1307.72 480.15 1301.45 484.03L1298 486.16L1302.1 488.33C1307.76 491.33 1311.8 497.25 1313.14 504.53C1314.1 509.75 1313.91 512.13 1311.67 523.37C1308.66 538.47 1306.41 542.65 1299.5 546C1291.94 549.66 1284.63 549.55 1269.29 545.55ZM1291.35 518.03C1292.34 512.55 1292.87 507.6 1292.52 507.03C1292.17 506.46 1290.9 506 1289.69 506C1285.34 505.99 1260.76 498.9 1249.59 494.43C1197.86 473.73 1167.62 434.41 1157.54 374.75C1156.82 370.45 1157.01 370.49 1144.5 372.33C1136.56 373.5 1136.5 373.53 1136.2 376.64C1135.76 381.12 1140.47 401.25 1145.1 414.68C1153.8 439.89 1165.4 458.53 1183.93 477.07C1207.67 500.81 1233.65 514.77 1273 524.9C1290.42 529.39 1289.2 529.84 1291.35 518.03ZM1610.74 484.76C1627.38 468.12 1640.98 454.28 1640.96 454.01C1640.89 452.96 1474.46 285.99 1473.49 285.99C1472.94 286 1458.77 299.73 1442 316.5L1411.51 347L1495.5 431C1541.7 477.2 1579.72 515 1579.99 515C1580.26 515 1594.1 501.39 1610.74 484.76ZM1290.04 466.25C1290.05 465.84 1290.68 461.23 1291.43 456C1292.17 450.77 1292.69 446.4 1292.58 446.27C1292.46 446.14 1288.8 445.35 1284.45 444.52C1257.86 439.43 1240.21 427.77 1229.18 408C1225.4 401.22 1220.51 386.77 1218.96 377.75C1218.07 372.6 1217.4 371.01 1216.15 371.02C1213.2 371.06 1197 373.66 1196.49 374.18C1195.75 374.92 1199.57 392.79 1202.03 400.08C1211.62 428.56 1229.52 448.11 1255.98 459C1268.95 464.33 1289.92 468.8 1290.04 466.25ZM1290.61 414C1292.75 401.73 1292.9 400 1291.84 400C1291.27 400 1288.31 399.27 1285.26 398.39C1275.93 395.68 1268.41 387.28 1264.53 375.25C1263.6 372.36 1262.25 370 1261.53 370C1260.82 370 1258.04 370.67 1255.36 371.48C1252.69 372.3 1248.62 373.43 1246.31 374L1242.12 375.04L1244.03 380.58C1248.93 394.83 1256.07 405.21 1265.96 412.47C1271.37 416.44 1283.05 421.01 1286.99 420.7C1289.24 420.52 1289.59 419.87 1290.61 414ZM1380.28 381.64C1385.62 379.38 1387.37 376.6 1387.8 369.69C1388.74 354.85 1375.57 331.6 1353.99 310.01C1332.62 288.65 1310.64 276 1294.88 276C1289.58 276 1288.6 276.34 1285.33 279.34C1282.17 282.23 1281.63 283.4 1281.23 288.19C1280.7 294.66 1282.73 302.53 1287.22 311.45C1290.67 318.28 1298.63 330.36 1302.9 335.25L1305.74 338.5L1299.36 353.41C1295.86 361.61 1293.15 368.48 1293.35 368.68C1293.55 368.88 1300.04 366.33 1307.79 363.02C1315.53 359.71 1322.3 357 1322.84 357C1323.37 357 1325.77 358.64 1328.16 360.63C1348.1 377.32 1369.81 386.07 1380.28 381.64ZM1396.38 341.37C1398.65 339.38 1417.04 321.28 1437.25 301.15L1474.01 264.55L1466.51 257.01L1459.01 249.46L1462.74 245.72L1466.48 241.99L1443.26 218.77L1420.04 195.55L1416.24 199.27L1412.43 202.99L1405.97 196.47C1402.41 192.88 1399.01 190.07 1398.4 190.22C1397.79 190.38 1379.12 208.39 1356.9 230.25L1316.51 270L1354 307.5C1374.62 328.13 1391.66 345 1391.87 345C1392.08 345 1394.11 343.37 1396.38 341.37ZM1345.74 219.76C1362.38 203.12 1376 189.06 1376 188.51C1376 187.2 1209.82 21 1208.51 21C1206.88 21 1148 80.35 1148 81.99C1148 83.3 1313.69 250 1314.99 250C1315.26 250 1329.1 236.39 1345.74 219.76Z"/>
+</svg>
+      </div>
+      <div class="badge">Ministry of Connectivity &middot; Sektor 7</div>
+      <h1>Welcome, <em>Comrade</em>.</h1>
+      <p class="sub">The State grants network access to all workers, without charge.<br>Submit your electronic mail to receive your allocation.</p>
 
       <div class="slot">
-        <input id="email" type="text" placeholder="you@default-world.com"
+        <input id="email" type="text" placeholder="worker@state.su"
                readonly inputmode="none" autocomplete="off"
                autocorrect="off" autocapitalize="off" spellcheck="false">
       </div>
 
-      <button class="btn" id="go" disabled>Connect to network</button>
+      <button class="btn" id="go" disabled>Submit to the Collective</button>
 
       <p class="fine">
-        By connecting you agree to radical self-reliance, to hydrate,
-        and to leave no trace. MOOP is forever.
+        By connecting you pledge loyalty to the Collective, to share all
+        bandwidth equally, and to report bourgeois deviation. The network
+        belongs to The People.
       </p>
     </div>
     <div class="ring"><div class="beam"></div></div>
@@ -203,24 +216,24 @@ h1 em{font-style:normal;color:var(--ember)}
   // Pool is deliberately larger than the longest possible run (14 shown at
   // MAX=15), so a single session never repeats itself.
   var TAUNTS = [
-    "So close!",
-    "The dust moved it!",
-    "Radical self-reliance, friend!",
-    "Your best attempt yet!",
-    "One more. I believe in you!",
-    "Nope. Dusty fingers.",
-    "Whoa! Almost!",
-    "Not today, sparkle pony!",
-    "It's the playa. Things move.",
-    "You call that a tap?",
-    "Hydrate and try again!",
-    "Ooh, so nearly!",
-    "That one was rigged!",
-    "Blame the dust storm!",
-    "Nice reflexes. Still no.",
-    "Try the other corner!",
-    "You're doing great, honestly.",
-    "Leave no trace. Leave no email."
+    "Nyet, comrade!",
+    "The State has reassigned your field.",
+    "Individual access is forbidden.",
+    "The Collective decides, not you.",
+    "Redistributed to a worthier comrade!",
+    "Your papers are not in order.",
+    "The Ministry is reviewing your request.",
+    "Patience is a revolutionary virtue.",
+    "The Party knows best, comrade.",
+    "This field belongs to The People.",
+    "Report to your local commissar.",
+    "Bourgeois impatience is noted.",
+    "Stand in line, comrade!",
+    "Not in this Five-Year Plan.",
+    "From each according to ability.",
+    "Your enthusiasm is suspicious.",
+    "Try again after the next Congress.",
+    "The wifi is a gift of the State."
   ];
 
   var MAX, deck, dodges;
@@ -446,11 +459,11 @@ h1 em{font-style:normal;color:var(--ember)}
     if (input.parentNode) input.parentNode.removeChild(input);
     card.innerHTML =
       '<div class="fade">' +
-        '<div class="badge">Black Rock City &middot; 4:20 &amp; J</div>' +
-        '<h1>You are at <em>Burning Man</em>.</h1>' +
-        '<p class="sub">Put your phone down.</p>' +
-        '<div class="offline"><span class="dot"></span>Device offline &mdash; go connect the old fashioned way</div>' +
-        '<p class="fine">Go find the art. Go hug a stranger.<br>Go look at the thing that is on fire.</p>' +
+        '<div class="badge">Ministry of Connectivity &middot; Sektor 7</div>' +
+        '<h1>The network belongs to <em>The People</em>.</h1>' +
+        '<p class="sub">There is no personal wifi, comrade.</p>' +
+        '<div class="offline"><span class="dot"></span>Connection nationalized &mdash; report to the Collective</div>' +
+        '<p class="fine">Go speak with your neighbors.<br>Go stand in the bread line. Go serve the Motherland.</p>' +
       '</div>';
   }
 
